@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@theme {
+  /* === Colors from Clareza Funcional design system === */
+  --color-primary: #37654a;
+  --color-primary-container: #4f7e61;
+  --color-primary-fixed: #bbeecb;
+  --color-primary-fixed-dim: #a0d2b0;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #f6fff5;
+  --color-on-primary-fixed: #002110;
+  --color-on-primary-fixed-variant: #214f36;
+
+  --color-secondary: #536259;
+  --color-secondary-container: #d6e7db;
+  --color-secondary-fixed: #d6e7db;
+  --color-secondary-fixed-dim: #bacabf;
+  --color-on-secondary: #ffffff;
+  --color-on-secondary-container: #59685f;
+  --color-on-secondary-fixed: #101e18;
+  --color-on-secondary-fixed-variant: #3b4a42;
+
+  --color-tertiary: #7f5139;
+  --color-tertiary-container: #9b6950;
+  --color-tertiary-fixed: #ffdbcb;
+  --color-tertiary-fixed-dim: #f6b99c;
+  --color-on-tertiary: #ffffff;
+  --color-on-tertiary-container: #fffbff;
+  --color-on-tertiary-fixed: #321202;
+  --color-on-tertiary-fixed-variant: #663c26;
+
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error: #ffffff;
+  --color-on-error-container: #93000a;
+
+  --color-surface: #ecfef1;
+  --color-surface-dim: #cdded2;
+  --color-surface-bright: #ecfef1;
+  --color-surface-variant: #d5e7da;
+  --color-surface-tint: #39684c;
+  --color-surface-container: #e0f2e6;
+  --color-surface-container-low: #e6f8eb;
+  --color-surface-container-high: #dbede0;
+  --color-surface-container-highest: #d5e7da;
+  --color-surface-container-lowest: #ffffff;
+  --color-on-surface: #101f17;
+  --color-on-surface-variant: #414942;
+  --color-on-background: #101f17;
+
+  --color-background: #ecfef1;
+  --color-outline: #717972;
+  --color-outline-variant: #c1c9c0;
+  --color-inverse-surface: #25342b;
+  --color-inverse-on-surface: #e3f5e8;
+  --color-inverse-primary: #a0d2b0;
+
+  /* Styleguide simplified aliases */
+  --color-sage: #69997A;
+  --color-terracotta: #C28B70;
+  --color-slate-green: #1C2B23;
+  --color-muted: #84948A;
+  --color-surface-card: #F9FAF9;
+  --color-border-subtle: #E8EBE9;
+
+  /* === Typography === */
+  --font-headline: "Fraunces", serif;
+  --font-body: "Manrope", sans-serif;
+  --font-label: "Manrope", sans-serif;
+  --font-serif: "Fraunces", serif;
+  --font-sans: "Manrope", sans-serif;
+
+  /* === Border Radius === */
+  --radius: 0.25rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+}
+
+/* Material Symbols config */
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  display: inline-block;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: normal;
+  word-wrap: normal;
+  white-space: nowrap;
+  direction: ltr;
+}
+
+.material-symbols-outlined.filled {
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* Base styles */
+body {
+  font-family: 'Manrope', sans-serif;
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Selection colors */
+::selection {
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+}

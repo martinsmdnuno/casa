@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+
+<html class="light" lang="pt-PT"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Registar Horas - Casa</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&amp;family=Manrope:wght@400;500;600&amp;family=Noto+Serif:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              colors: {
+                "on-secondary-fixed-variant": "#3b4a42",
+                "on-tertiary-container": "#fffbff",
+                "on-error-container": "#93000a",
+                "surface-variant": "#d5e7da",
+                "tertiary-fixed": "#ffdbcb",
+                "secondary-fixed-dim": "#bacabf",
+                "on-background": "#101f17",
+                "on-primary-container": "#f6fff5",
+                "tertiary-container": "#9b6950",
+                "secondary": "#536259",
+                "secondary-container": "#d6e7db",
+                "primary-fixed": "#bbeecb",
+                "surface-container": "#e0f2e6",
+                "inverse-surface": "#25342b",
+                "surface-bright": "#ecfef1",
+                "surface-container-lowest": "#ffffff",
+                "on-surface": "#101f17",
+                "outline-variant": "#c1c9c0",
+                "tertiary-fixed-dim": "#f6b99c",
+                "error": "#ba1a1a",
+                "on-secondary-fixed": "#101e18",
+                "outline": "#717972",
+                "inverse-primary": "#a0d2b0",
+                "inverse-on-surface": "#e3f5e8",
+                "secondary-fixed": "#d6e7db",
+                "surface-container-highest": "#d5e7da",
+                "on-primary-fixed-variant": "#214f36",
+                "tertiary": "#7f5139",
+                "on-secondary": "#ffffff",
+                "primary-container": "#4f7e61",
+                "primary": "#37654a",
+                "error-container": "#ffdad6",
+                "surface-tint": "#39684c",
+                "on-tertiary": "#ffffff",
+                "background": "#ecfef1",
+                "surface-container-low": "#e6f8eb",
+                "on-primary": "#ffffff",
+                "on-error": "#ffffff",
+                "on-tertiary-fixed": "#321202",
+                "on-secondary-container": "#59685f",
+                "surface": "#ecfef1",
+                "on-surface-variant": "#414942",
+                "on-tertiary-fixed-variant": "#663c26",
+                "on-primary-fixed": "#002110",
+                "surface-dim": "#cdded2",
+                "primary-fixed-dim": "#a0d2b0",
+                "surface-container-high": "#dbede0"
+              },
+              fontFamily: {
+                "headline": ["Fraunces", "serif"],
+                "body": ["Manrope", "sans-serif"],
+                "label": ["Manrope", "sans-serif"],
+                "serif": ["Fraunces", "serif"]
+              },
+              borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+            },
+          },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .tonal-transition {
+            transition: background-color 0.3s ease;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background font-body text-on-background min-h-screen pb-32">
+<!-- TopAppBar -->
+<header class="w-full top-0 sticky z-50 bg-[#ecfef1] dark:bg-slate-950 pt-4 pb-2">
+<div class="flex justify-between items-center px-6 py-4 w-full max-w-screen-xl mx-auto">
+<h1 class="font-serif text-xl font-bold text-[#37654a] dark:text-[#69997a]">Casa</h1>
+<div class="flex items-center gap-4">
+<button class="text-[#37654a] hover:opacity-80 transition-opacity">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<div class="w-10 h-10 rounded-full bg-surface-container-highest overflow-hidden">
+<img alt="Avatar do utilizador" class="w-full h-full object-cover" data-alt="close-up portrait of a professional man with a friendly expression in soft natural indoor lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBVU9YCLfFnPUUssb9YhFzvXKV2mfLtfpibmPQc5VCC7HuZz-JQMHSHnCyfdi7MtNCxaHWiJIkA8mPnzBswBTA9FbkooTv6_5elCLOoBHTt51W0sP0zS6V3bR9gTMv_iVbAiHXaVwps0VA0XXzkZAE_4kIE4n7rvcIFFJKNqVuu94ay0cXmyF2aZDFqSTt7UvgZLbyE6XFQTkN-U8S-wpL1zNXrns6ZymV-nxdExpDbtlyBokj_u3B7vIdjOp2JA0POg1zcuJHkBljY"/>
+</div>
+</div>
+</div>
+</header>
+<main class="max-w-xl mx-auto px-6 pt-8">
+<!-- Editorial Header -->
+<header class="mb-10">
+<h2 class="font-serif text-4xl font-bold tracking-tight text-primary mb-2">Registo Diário</h2>
+<p class="text-on-surface-variant text-lg">Introduza os detalhes da sua jornada de hoje.</p>
+</header>
+<!-- Form Card -->
+<div class="bg-surface-container-lowest rounded-xl p-8 shadow-[0_8px_32px_rgba(28,43,35,0.06)] space-y-8">
+<!-- User Selector -->
+<section>
+<label class="block text-sm font-semibold text-on-surface-variant mb-4 uppercase tracking-wider">Colaborador</label>
+<div class="flex gap-4">
+<button class="flex-1 flex items-center justify-center gap-3 py-4 px-6 rounded-lg bg-tertiary-container text-on-tertiary-container transition-all scale-100 active:scale-95 shadow-sm">
+<span class="material-symbols-outlined text-xl" data-icon="person" style="font-variation-settings: 'FILL' 1;">person</span>
+<span class="font-semibold">João</span>
+</button>
+<button class="flex-1 flex items-center justify-center gap-3 py-4 px-6 rounded-lg bg-surface-container-high text-on-surface-variant hover:bg-surface-variant transition-all scale-100 active:scale-95">
+<span class="material-symbols-outlined text-xl" data-icon="person">person</span>
+<span class="font-semibold">Ana</span>
+</button>
+</div>
+</section>
+<!-- Date and Time Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<!-- Data -->
+<div class="col-span-1 md:col-span-2">
+<label class="block text-sm font-semibold text-on-surface-variant mb-2 uppercase tracking-wider">Data do Registo</label>
+<div class="relative">
+<input class="w-full bg-surface-container-low border-none rounded-lg p-4 text-on-surface focus:ring-2 focus:ring-primary/40 focus:bg-white transition-all" type="date" value="2024-05-24"/>
+<span class="absolute right-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline pointer-events-none" data-icon="calendar_today">calendar_today</span>
+</div>
+</div>
+<!-- Entrada -->
+<div>
+<label class="block text-sm font-semibold text-on-surface-variant mb-2 uppercase tracking-wider">Entrada</label>
+<div class="relative">
+<input class="w-full bg-surface-container-low border-none rounded-lg p-4 text-on-surface focus:ring-2 focus:ring-primary/40 focus:bg-white transition-all" type="time" value="09:00"/>
+<span class="absolute right-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline pointer-events-none" data-icon="login">login</span>
+</div>
+</div>
+<!-- Saída -->
+<div>
+<label class="block text-sm font-semibold text-on-surface-variant mb-2 uppercase tracking-wider">Saída</label>
+<div class="relative">
+<input class="w-full bg-surface-container-low border-none rounded-lg p-4 text-on-surface focus:ring-2 focus:ring-primary/40 focus:bg-white transition-all" type="time" value="13:30"/>
+<span class="absolute right-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline pointer-events-none" data-icon="logout">logout</span>
+</div>
+</div>
+</div>
+<!-- Real-time Calculation Display -->
+<div class="bg-surface-container rounded-xl p-6 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="schedule" style="font-variation-settings: 'FILL' 1;">schedule</span>
+<span class="text-on-surface font-medium">Tempo calculado</span>
+</div>
+<div class="text-right">
+<span class="block text-xs text-on-surface-variant uppercase tracking-tighter">Total</span>
+<span class="text-2xl font-bold text-primary font-serif">4h 30m</span>
+</div>
+</div>
+<!-- Notes -->
+<section>
+<label class="block text-sm font-semibold text-on-surface-variant mb-2 uppercase tracking-wider">Notas Adicionais</label>
+<textarea class="w-full bg-surface-container-low border-none rounded-lg p-4 text-on-surface focus:ring-2 focus:ring-primary/40 focus:bg-white transition-all resize-none" placeholder="Ex: Reunião de equipa, manutenção..." rows="3"></textarea>
+</section>
+<!-- Submit Action -->
+<button class="w-full py-5 bg-gradient-to-br from-primary to-primary-container text-white rounded-lg font-bold text-lg shadow-lg shadow-primary/20 hover:opacity-90 active:scale-95 transition-all duration-150 flex items-center justify-center gap-3">
+<span class="material-symbols-outlined" data-icon="save">save</span>
+                Guardar Registo
+            </button>
+</div>
+<!-- Feedback Section (Toast-like) -->
+<div class="mt-8 flex items-center justify-center">
+<div class="flex items-center gap-3 px-6 py-3 bg-[#e0f2e6] text-[#37654a] rounded-full text-sm font-medium animate-pulse border border-[#37654a]/10">
+<span class="material-symbols-outlined text-lg" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                Tudo pronto para gravar
+            </div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-3 bg-white/70 dark:bg-slate-900/70 backdrop-blur-md shadow-[0_-8px_32px_rgba(28,43,35,0.06)]">
+<!-- Início -->
+<a class="flex flex-col items-center justify-center text-[#414942] dark:text-slate-400 px-3 py-1.5 hover:bg-[#f5fbf7] dark:hover:bg-slate-800 transition-colors rounded-xl active:scale-90 duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="text-[11px] font-medium font-sans uppercase tracking-wider">Início</span>
+</a>
+<!-- Registar (ACTIVE) -->
+<a class="flex flex-col items-center justify-center bg-[#e0f2e6] dark:bg-[#37654a]/30 text-[#37654a] dark:text-[#69997a] rounded-xl px-3 py-1.5 active:scale-90 duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="add_circle" style="font-variation-settings: 'FILL' 1;">add_circle</span>
+<span class="text-[11px] font-medium font-sans uppercase tracking-wider">Registar</span>
+</a>
+<!-- Calendário -->
+<a class="flex flex-col items-center justify-center text-[#414942] dark:text-slate-400 px-3 py-1.5 hover:bg-[#f5fbf7] dark:hover:bg-slate-800 transition-colors rounded-xl active:scale-90 duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_month">calendar_month</span>
+<span class="text-[11px] font-medium font-sans uppercase tracking-wider">Calendário</span>
+</a>
+<!-- Pagamentos -->
+<a class="flex flex-col items-center justify-center text-[#414942] dark:text-slate-400 px-3 py-1.5 hover:bg-[#f5fbf7] dark:hover:bg-slate-800 transition-colors rounded-xl active:scale-90 duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="payments">payments</span>
+<span class="text-[11px] font-medium font-sans uppercase tracking-wider">Pagamentos</span>
+</a>
+<!-- Mais -->
+<a class="flex flex-col items-center justify-center text-[#414942] dark:text-slate-400 px-3 py-1.5 hover:bg-[#f5fbf7] dark:hover:bg-slate-800 transition-colors rounded-xl active:scale-90 duration-200 ease-in-out" href="#">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+<span class="text-[11px] font-medium font-sans uppercase tracking-wider">Mais</span>
+</a>
+</nav>
+</body></html>

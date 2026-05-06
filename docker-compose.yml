@@ -1,0 +1,16 @@
+services:
+  casa:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - casa-data:/data
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - SESSION_SECRET=${SESSION_SECRET:-change-me-to-a-random-string}
+      - DB_PATH=/data/casa.db
+    restart: unless-stopped
+
+volumes:
+  casa-data:

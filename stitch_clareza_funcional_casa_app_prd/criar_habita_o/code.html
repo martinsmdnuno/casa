@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+
+<html class="light" lang="pt-PT"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&amp;family=Manrope:wght@400;500;600&amp;family=Noto+Serif:wght@600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-secondary-fixed-variant": "#3b4a42",
+              "on-tertiary-container": "#fffbff",
+              "on-error-container": "#93000a",
+              "surface-variant": "#d5e7da",
+              "tertiary-fixed": "#ffdbcb",
+              "secondary-fixed-dim": "#bacabf",
+              "on-background": "#101f17",
+              "on-primary-container": "#f6fff5",
+              "tertiary-container": "#9b6950",
+              "secondary": "#536259",
+              "secondary-container": "#d6e7db",
+              "primary-fixed": "#bbeecb",
+              "surface-container": "#e0f2e6",
+              "inverse-surface": "#25342b",
+              "surface-bright": "#ecfef1",
+              "surface-container-lowest": "#ffffff",
+              "on-surface": "#101f17",
+              "outline-variant": "#c1c9c0",
+              "tertiary-fixed-dim": "#f6b99c",
+              "error": "#ba1a1a",
+              "on-secondary-fixed": "#101e18",
+              "outline": "#717972",
+              "inverse-primary": "#a0d2b0",
+              "inverse-on-surface": "#e3f5e8",
+              "secondary-fixed": "#d6e7db",
+              "surface-container-highest": "#d5e7da",
+              "on-primary-fixed-variant": "#214f36",
+              "tertiary": "#7f5139",
+              "on-secondary": "#ffffff",
+              "primary-container": "#4f7e61",
+              "primary": "#37654a",
+              "error-container": "#ffdad6",
+              "surface-tint": "#39684c",
+              "on-tertiary": "#ffffff",
+              "background": "#ecfef1",
+              "surface-container-low": "#e6f8eb",
+              "on-primary": "#ffffff",
+              "on-error": "#ffffff",
+              "on-tertiary-fixed": "#321202",
+              "on-secondary-container": "#59685f",
+              "surface": "#ecfef1",
+              "on-surface-variant": "#414942",
+              "on-tertiary-fixed-variant": "#663c26",
+              "on-primary-fixed": "#002110",
+              "surface-dim": "#cdded2",
+              "primary-fixed-dim": "#a0d2b0",
+              "surface-container-high": "#dbede0"
+            },
+            fontFamily: {
+              "headline": ["Noto Serif", "serif"],
+              "editorial": ["Fraunces", "serif"],
+              "body": ["Manrope", "sans-serif"],
+              "label": ["Manrope", "sans-serif"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+      body {
+        background-color: #ecfef1;
+        font-family: 'Manrope', sans-serif;
+      }
+      .material-symbols-outlined {
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      }
+      .editorial-title {
+        font-family: 'Fraunces', serif;
+      }
+      .glass-effect {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(12px);
+      }
+      .primary-gradient {
+        background: linear-gradient(135deg, #37654a 0%, #4f7e61 100%);
+      }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="text-on-background min-h-screen flex flex-col">
+<!-- Top Bar (Suppressed Shell as per instructions for Onboarding) -->
+<header class="w-full px-6 py-8 flex justify-center">
+<div class="font-serif text-2xl font-bold tracking-tight text-primary">
+            Casa
+        </div>
+</header>
+<main class="flex-grow flex flex-col items-center justify-center px-6 pb-12">
+<div class="max-w-xl w-full flex flex-col items-center text-center space-y-12">
+<!-- Minimalist 3D Image Container -->
+<div class="relative w-full aspect-square max-w-sm rounded-[2rem] overflow-hidden">
+<div class="absolute inset-0 bg-surface-container-high opacity-40"></div>
+<img alt="Casa moderna minimalista" class="w-full h-full object-cover mix-blend-multiply transition-transform duration-700 hover:scale-105" data-alt="Minimalist 3D render of a modern villa with clean white lines, large glass windows, and lush sage green landscaping in soft morning light" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZ7JcIA8hJ5IR-ID23vtLkWGByk1FSXtvmvYEXz8LoZaBtWu4XB1zmSAXWpxil3-8qMaX0SExZrQybONJ_W_Ze8DvxDod_l2UtQS8ZLWXNQs2mCEHuXM-IRfVXNv4rVcRl6Lq_G_MZtDFm4rzBBMlkr0m8IajmJvXWte15RVKMTcXBaSCuEJLNOtVnimA4X5P3EbvDzAIBQMLaDvuS1SJGclBzTYB82e6e8Xp3wMBcIwu2S4Gh2TyNfh-1fGlB7PyUK-BeJSxrNGyi"/>
+</div>
+<!-- Content Section -->
+<div class="space-y-4">
+<h1 class="editorial-title text-4xl md:text-5xl font-semibold text-on-surface leading-tight tracking-tight">
+                    Criar a sua Casa
+                </h1>
+<p class="text-on-surface-variant text-lg max-w-md mx-auto leading-relaxed">
+                    Vamos começar por dar um nome ao seu novo espaço. Pode ser algo pessoal ou funcional.
+                </p>
+</div>
+<!-- Form Section -->
+<div class="w-full max-w-md space-y-8">
+<div class="relative">
+<label class="absolute -top-3 left-4 bg-surface px-2 text-label-md text-on-surface-variant font-medium" for="house-name">
+                        Nome da Habitação
+                    </label>
+<input class="w-full px-6 py-5 bg-surface-container-lowest rounded-xl border-none focus:ring-2 focus:ring-primary/40 text-on-surface placeholder:text-outline-variant transition-all text-lg" id="house-name" placeholder="Ex: Refúgio da Praia, Apartamento Chiado..." type="text"/>
+</div>
+<div class="pt-4">
+<button class="w-full primary-gradient text-on-primary py-5 rounded-xl font-semibold text-lg shadow-[0_8px_32px_rgba(28,43,35,0.12)] active:scale-95 transition-all duration-150 flex items-center justify-center gap-3">
+                        Continuar
+                        <span class="material-symbols-outlined text-2xl">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Step Indicator -->
+<div class="flex gap-2 pt-8">
+<div class="h-1.5 w-8 rounded-full bg-primary"></div>
+<div class="h-1.5 w-2 rounded-full bg-surface-container-highest"></div>
+<div class="h-1.5 w-2 rounded-full bg-surface-container-highest"></div>
+</div>
+</div>
+</main>
+<!-- Footer Meta -->
+<footer class="w-full py-8 px-6 text-center text-outline text-sm font-medium uppercase tracking-[0.2em]">
+        Passo 1 de 3 • Configuração Inicial
+    </footer>
+</body></html>
