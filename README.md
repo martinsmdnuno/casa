@@ -2,7 +2,7 @@
 
 A mobile-first web app for households who employ a domestic worker — track visits, calculate the monthly bill, and keep insurance and contract documents in one place.
 
-[**View the landing page →**](https://martinsmdnuno.github.io/casa/)
+[**View the landing page →**](https://martinsmdnuno.github.io/casa/) & [**give it a go on the app yourself ->**](https://limpezas.duckdns.org/login)
 
 <p align="center">
   <img src="docs/screenshots/dashboard.png" alt="Dashboard" width="22%" />
