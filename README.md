@@ -2,7 +2,10 @@
 
 A mobile-first web app for households who employ a domestic worker — track visits, calculate the monthly bill, and keep insurance and contract documents in one place.
 
-[**View the landing page →**](https://martinsmdnuno.github.io/casa/) & [**give it a go on the app yourself ->**](https://limpezas.duckdns.org/login)
+> **Try it live → [casa.martinsnuno.com](https://casa.martinsnuno.com/login)**
+> No signup needed — click **"Ver demonstração"** on the login screen to explore with sample data.
+
+Landing page: [martinsmdnuno.github.io/casa](https://martinsmdnuno.github.io/casa/)
 
 <p align="center">
   <img src="docs/screenshots/dashboard.png" alt="Dashboard" width="22%" />
@@ -27,6 +30,13 @@ A mobile-first web app for households who employ a domestic worker — track vis
 - **Client:** React 19, TypeScript, Vite, Zustand, React Router
 - **Server:** Node.js, Express, SQLite (better-sqlite3), session auth
 - **Infra:** Docker / docker-compose, npm workspaces
+
+## Try it without cloning
+
+The app is hosted at **[casa.martinsnuno.com](https://casa.martinsnuno.com/login)**.
+
+- **Demo mode** — click *Ver demonstração* on the login page to enter a sample household with seeded data. Resets periodically.
+- **Real account** — register with email + password (8+ chars). Each account gets its own household; you can invite a partner from *More → Sessions*.
 
 ## Quick start
 
