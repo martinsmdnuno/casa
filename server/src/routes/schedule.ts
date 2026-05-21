@@ -22,12 +22,11 @@ router.get('/defaults', (req: Request, res: Response) => {
 router.put('/defaults', (req: Request, res: Response) => {
   const householdId = req.session.householdId
   const db = getDb()
-  const defaults = req.body as Array<{
-    weekday: number
-    default_hours: number
-    start_time: string
-    end_time: string
-  }>
+  // Aceitar tanto um array directo como { schedule: [...] }
+  const body = req.body as
+    | Array<{ weekday: number; default_hours: number; start_time: string; end_time: string }>
+    | { schedule?: Array<{ weekday: number; default_hours: number; start_time: string; end_time: string }> }
+  const defaults = Array.isArray(body) ? body : body?.schedule
 
   if (!Array.isArray(defaults)) {
     return res.status(400).json({ error: 'Dados devem ser um array de horarios' })

@@ -299,6 +299,12 @@ export default function CalendarPage() {
         </div>
       </div>
 
+      {/* Hint */}
+      <p className="flex items-center gap-2 text-sm text-on-surface-variant mb-8 -mt-4">
+        <Icon name="touch_app" size={16} className="text-primary shrink-0" />
+        Toque num dia para registar, planear ou cancelar uma sessão.
+      </p>
+
       {/* Loading / Error */}
       {loading && (
         <div className="flex items-center justify-center py-16">
@@ -315,8 +321,8 @@ export default function CalendarPage() {
 
       {/* Calendar Grid */}
       {data && !loading && (
-        <div className="overflow-x-auto rounded-xl shadow-[0_8px_32px_rgba(28,43,35,0.04)] bg-surface-container-lowest p-1">
-          <div className="grid grid-cols-7 min-w-[700px]">
+        <div className="rounded-xl shadow-[0_8px_32px_rgba(28,43,35,0.04)] bg-surface-container-lowest p-1">
+          <div className="grid grid-cols-7">
             {WEEKDAY_HEADERS.map((name, i) => (
               <div
                 key={name}
@@ -327,7 +333,7 @@ export default function CalendarPage() {
             ))}
 
             {Array.from({ length: blanks }).map((_, i) => (
-              <div key={`blank-start-${i}`} className="aspect-square p-3 bg-surface opacity-30" />
+              <div key={`blank-start-${i}`} className="aspect-square p-1.5 sm:p-3 bg-surface opacity-30" />
             ))}
 
             {data.days.map((day) => (
@@ -335,7 +341,7 @@ export default function CalendarPage() {
             ))}
 
             {Array.from({ length: trailingBlanks }).map((_, i) => (
-              <div key={`blank-end-${i}`} className="aspect-square p-3 bg-surface opacity-30" />
+              <div key={`blank-end-${i}`} className="aspect-square p-1.5 sm:p-3 bg-surface opacity-30" />
             ))}
           </div>
         </div>
@@ -433,14 +439,14 @@ function DayCell({ day, onClick, todayStr }: { day: CalendarDay; onClick: () => 
     return (
       <div
         onClick={onClick}
-        className={`aspect-square p-3 bg-primary text-on-primary rounded-lg relative overflow-hidden transition-colors hover:brightness-95 active:scale-95 ${baseClick}`}
+        className={`aspect-square p-1.5 sm:p-3 bg-primary text-on-primary rounded-lg relative overflow-hidden transition-colors hover:brightness-95 active:scale-95 ${baseClick}`}
       >
         <span className="text-sm font-bold">{dayNum}</span>
         {day.isLogged && day.session && (
-          <div className="mt-1 text-[10px] leading-tight font-semibold uppercase opacity-80">{formatDuration(day.session.duration_minutes)}</div>
+          <div className="mt-1 text-[10px] leading-tight hidden sm:block font-semibold uppercase opacity-80">{formatDuration(day.session.duration_minutes)}</div>
         )}
         {day.isScheduled && !day.isLogged && (
-          <div className="mt-1 text-[10px] leading-tight font-semibold uppercase opacity-80">Agendado</div>
+          <div className="mt-1 text-[10px] leading-tight hidden sm:block font-semibold uppercase opacity-80">Agendado</div>
         )}
       </div>
     )
@@ -450,11 +456,11 @@ function DayCell({ day, onClick, todayStr }: { day: CalendarDay; onClick: () => 
     return (
       <div
         onClick={onClick}
-        className={`aspect-square p-3 bg-primary-fixed/30 border-2 border-primary transition-all hover:bg-primary-fixed/50 relative overflow-hidden ${baseClick}`}
+        className={`aspect-square p-1.5 sm:p-3 bg-primary-fixed/30 border-2 border-primary transition-all hover:bg-primary-fixed/50 relative overflow-hidden ${baseClick}`}
       >
         <span className="text-sm font-bold text-primary">{dayNum}</span>
-        <div className="mt-1 text-[10px] leading-tight font-bold text-primary uppercase">Dia de Pagamento</div>
-        <span className="absolute bottom-2 right-2"><Icon name="payments" size={20} className="text-primary" filled /></span>
+        <div className="mt-1 text-[10px] leading-tight hidden sm:block font-bold text-primary uppercase">Dia de Pagamento</div>
+        <span className="absolute bottom-2 right-2 hidden sm:block"><Icon name="payments" size={20} className="text-primary" filled /></span>
       </div>
     )
   }
@@ -464,13 +470,13 @@ function DayCell({ day, onClick, todayStr }: { day: CalendarDay; onClick: () => 
       <div
         onClick={onClick}
         title={day.cancelReason || 'Cancelado'}
-        className={`aspect-square p-3 bg-tertiary/10 transition-colors hover:bg-tertiary/20 relative overflow-hidden ${baseClick}`}
+        className={`aspect-square p-1.5 sm:p-3 bg-tertiary/10 transition-colors hover:bg-tertiary/20 relative overflow-hidden ${baseClick}`}
       >
         <span className="text-sm font-bold text-tertiary">{dayNum}</span>
         {day.cancelReason && (
-          <div className="mt-1 text-[10px] leading-tight font-semibold text-tertiary uppercase truncate">{day.cancelReason}</div>
+          <div className="mt-1 text-[10px] leading-tight hidden sm:block font-semibold text-tertiary uppercase truncate">{day.cancelReason}</div>
         )}
-        <span className="absolute bottom-2 right-2"><Icon name="cancel" size={18} className="text-tertiary" filled /></span>
+        <span className="absolute bottom-2 right-2 hidden sm:block"><Icon name="cancel" size={18} className="text-tertiary" filled /></span>
       </div>
     )
   }
@@ -480,11 +486,11 @@ function DayCell({ day, onClick, todayStr }: { day: CalendarDay; onClick: () => 
     return (
       <div
         onClick={onClick}
-        className={`aspect-square p-3 bg-secondary/10 border-2 border-secondary/40 transition-colors hover:bg-secondary/20 relative overflow-hidden ${baseClick}`}
+        className={`aspect-square p-1.5 sm:p-3 bg-secondary/10 border-2 border-secondary/40 transition-colors hover:bg-secondary/20 relative overflow-hidden ${baseClick}`}
       >
         <span className="text-sm font-bold text-secondary">{dayNum}</span>
-        <div className="mt-1 text-[10px] leading-tight font-semibold text-secondary uppercase">Planeado</div>
-        <span className="absolute bottom-2 right-2"><Icon name="event" size={18} className="text-secondary" filled /></span>
+        <div className="mt-1 text-[10px] leading-tight hidden sm:block font-semibold text-secondary uppercase">Planeado</div>
+        <span className="absolute bottom-2 right-2 hidden sm:block"><Icon name="event" size={18} className="text-secondary" filled /></span>
       </div>
     )
   }
@@ -494,11 +500,11 @@ function DayCell({ day, onClick, todayStr }: { day: CalendarDay; onClick: () => 
     return (
       <div
         onClick={onClick}
-        className={`aspect-square p-3 bg-primary/10 transition-colors hover:bg-primary/20 relative overflow-hidden ${baseClick}`}
+        className={`aspect-square p-1.5 sm:p-3 bg-primary/10 transition-colors hover:bg-primary/20 relative overflow-hidden ${baseClick}`}
       >
         <span className="text-sm font-bold text-primary">{dayNum}</span>
-        <div className="mt-1 text-[10px] leading-tight font-semibold text-primary uppercase">{formatDuration(day.session.duration_minutes)}</div>
-        <span className="absolute bottom-2 right-2"><Icon name="check_circle" size={18} className="text-primary" filled /></span>
+        <div className="mt-1 text-[10px] leading-tight hidden sm:block font-semibold text-primary uppercase">{formatDuration(day.session.duration_minutes)}</div>
+        <span className="absolute bottom-2 right-2 hidden sm:block"><Icon name="check_circle" size={18} className="text-primary" filled /></span>
       </div>
     )
   }
@@ -507,11 +513,11 @@ function DayCell({ day, onClick, todayStr }: { day: CalendarDay; onClick: () => 
     return (
       <div
         onClick={onClick}
-        className={`aspect-square p-3 bg-surface-container-lowest border-2 border-dashed border-primary/20 transition-colors hover:bg-primary/5 relative ${baseClick}`}
+        className={`aspect-square p-1.5 sm:p-3 bg-surface-container-lowest border-2 border-dashed border-primary/20 transition-colors hover:bg-primary/5 relative ${baseClick}`}
       >
         <span className="text-sm font-bold text-outline">{dayNum}</span>
         {day.isExtra && (
-          <div className="mt-1 text-[10px] leading-tight font-semibold text-outline-variant uppercase">Extra</div>
+          <div className="mt-1 text-[10px] leading-tight hidden sm:block font-semibold text-outline-variant uppercase">Extra</div>
         )}
       </div>
     )
@@ -522,11 +528,11 @@ function DayCell({ day, onClick, todayStr }: { day: CalendarDay; onClick: () => 
       <div
         onClick={onClick}
         title={day.holidayName || 'Feriado'}
-        className={`aspect-square p-3 bg-tertiary-fixed/20 relative hover:bg-tertiary-fixed/30 transition-colors ${baseClick}`}
+        className={`aspect-square p-1.5 sm:p-3 bg-tertiary-fixed/20 relative hover:bg-tertiary-fixed/30 transition-colors ${baseClick}`}
       >
         <span className="text-sm font-bold text-tertiary">{dayNum}</span>
         {day.holidayName && (
-          <div className="mt-1 text-[10px] leading-tight font-semibold text-tertiary/70 uppercase truncate">{day.holidayName}</div>
+          <div className="mt-1 text-[10px] leading-tight hidden sm:block font-semibold text-tertiary/70 uppercase truncate">{day.holidayName}</div>
         )}
       </div>
     )
@@ -536,7 +542,7 @@ function DayCell({ day, onClick, todayStr }: { day: CalendarDay; onClick: () => 
     return (
       <div
         onClick={onClick}
-        className={`aspect-square p-3 bg-surface-container-low hover:bg-surface-container transition-colors ${baseClick}`}
+        className={`aspect-square p-1.5 sm:p-3 bg-surface-container-low hover:bg-surface-container transition-colors ${baseClick}`}
       >
         <span className="text-sm font-bold text-outline/40">{dayNum}</span>
       </div>
@@ -546,7 +552,7 @@ function DayCell({ day, onClick, todayStr }: { day: CalendarDay; onClick: () => 
   return (
     <div
       onClick={onClick}
-      className={`aspect-square p-3 hover:bg-surface-container-low transition-colors ${baseClick}`}
+      className={`aspect-square p-1.5 sm:p-3 hover:bg-surface-container-low transition-colors ${baseClick}`}
     >
       <span className="text-sm font-bold text-outline">{dayNum}</span>
     </div>
