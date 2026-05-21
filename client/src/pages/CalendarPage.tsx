@@ -85,6 +85,8 @@ export default function CalendarPage() {
   const [saving, setSaving] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [showCancelForm, setShowCancelForm] = useState(false)
+  const [showMoveForm, setShowMoveForm] = useState(false)
+  const [moveToDate, setMoveToDate] = useState('')
   const [nextActivity, setNextActivity] = useState<{
     date: string
     type: 'planned' | 'scheduled'
@@ -137,6 +139,8 @@ export default function CalendarPage() {
     setSelectedDay(day)
     setConfirmDelete(false)
     setShowCancelForm(false)
+    setShowMoveForm(false)
+    setMoveToDate('')
     setCancelReason('')
     if (day.session) {
       setFormStart(day.session.start_time)
@@ -153,6 +157,7 @@ export default function CalendarPage() {
     setSelectedDay(null)
     setConfirmDelete(false)
     setShowCancelForm(false)
+    setShowMoveForm(false)
   }
 
   // ── Actions ─────────────────────────────────────────────────
@@ -216,6 +221,26 @@ export default function CalendarPage() {
       fetchCalendar()
     } catch {
       addToast('Erro ao cancelar dia', 'error')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function handleMoveDay() {
+    if (!selectedDay || !moveToDate || moveToDate === selectedDay.date) return
+    setSaving(true)
+    try {
+      await apiPost('/schedule/exceptions', {
+        date: selectedDay.date,
+        type: 'moved',
+        moved_to_date: moveToDate,
+        reason: cancelReason || null,
+      })
+      addToast('Dia movido', 'success')
+      closeModal()
+      fetchCalendar()
+    } catch {
+      addToast('Erro ao mover dia', 'error')
     } finally {
       setSaving(false)
     }
@@ -407,19 +432,24 @@ export default function CalendarPage() {
           formEnd={formEnd}
           formNotes={formNotes}
           cancelReason={cancelReason}
+          moveToDate={moveToDate}
           saving={saving}
           confirmDelete={confirmDelete}
           showCancelForm={showCancelForm}
+          showMoveForm={showMoveForm}
           onFormStartChange={setFormStart}
           onFormEndChange={setFormEnd}
           onFormNotesChange={setFormNotes}
           onCancelReasonChange={setCancelReason}
+          onMoveToDateChange={setMoveToDate}
           onSaveSession={handleSaveSession}
           onDeleteSession={handleDeleteSession}
           onCancelDay={handleCancelDay}
+          onMoveDay={handleMoveDay}
           onReactivateDay={handleReactivateDay}
           onConfirmDeleteToggle={() => setConfirmDelete((v) => !v)}
           onShowCancelFormToggle={() => setShowCancelForm((v) => !v)}
+          onShowMoveFormToggle={() => setShowMoveForm((v) => !v)}
           onClose={closeModal}
         />
       )}
@@ -568,19 +598,24 @@ interface DayModalProps {
   formEnd: string
   formNotes: string
   cancelReason: string
+  moveToDate: string
   saving: boolean
   confirmDelete: boolean
   showCancelForm: boolean
+  showMoveForm: boolean
   onFormStartChange: (v: string) => void
   onFormEndChange: (v: string) => void
   onFormNotesChange: (v: string) => void
   onCancelReasonChange: (v: string) => void
+  onMoveToDateChange: (v: string) => void
   onSaveSession: () => void
   onDeleteSession: () => void
   onCancelDay: () => void
+  onMoveDay: () => void
   onReactivateDay: () => void
   onConfirmDeleteToggle: () => void
   onShowCancelFormToggle: () => void
+  onShowMoveFormToggle: () => void
   onClose: () => void
 }
 
@@ -591,19 +626,24 @@ function DayModal({
   formEnd,
   formNotes,
   cancelReason,
+  moveToDate,
   saving,
   confirmDelete,
   showCancelForm,
+  showMoveForm,
   onFormStartChange,
   onFormEndChange,
   onFormNotesChange,
   onCancelReasonChange,
+  onMoveToDateChange,
   onSaveSession,
   onDeleteSession,
   onCancelDay,
+  onMoveDay,
   onReactivateDay,
   onConfirmDeleteToggle,
   onShowCancelFormToggle,
+  onShowMoveFormToggle,
   onClose,
 }: DayModalProps) {
   const dateLabel = capitalizeFirst(
@@ -756,6 +796,55 @@ function DayModal({
                           className="flex-1 py-2.5 rounded-lg bg-error text-on-error font-semibold text-sm disabled:opacity-50"
                         >
                           {saving ? '...' : 'Eliminar'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Move scheduled day */}
+              {day.isScheduled && !day.isLogged && (
+                <div>
+                  {!showMoveForm ? (
+                    <button
+                      onClick={onShowMoveFormToggle}
+                      className="w-full py-3 rounded-xl border border-secondary/40 text-secondary font-semibold hover:bg-secondary/5 transition-colors text-sm"
+                    >
+                      Mover para outro dia
+                    </button>
+                  ) : (
+                    <div className="bg-secondary/10 rounded-xl p-4 space-y-3">
+                      <label className="text-xs font-label font-medium text-on-surface-variant uppercase tracking-wider block">
+                        Nova data
+                      </label>
+                      <input
+                        type="date"
+                        value={moveToDate}
+                        min={format(new Date(), 'yyyy-MM-dd')}
+                        onChange={(e) => onMoveToDateChange(e.target.value)}
+                        className="w-full bg-surface rounded-lg px-4 py-2.5 text-on-surface border border-border-subtle focus:ring-2 focus:ring-secondary/40 outline-none font-body text-sm"
+                      />
+                      <input
+                        type="text"
+                        value={cancelReason}
+                        onChange={(e) => onCancelReasonChange(e.target.value)}
+                        placeholder="Motivo (opcional)"
+                        className="w-full bg-surface rounded-lg px-4 py-2.5 text-on-surface border border-border-subtle focus:ring-2 focus:ring-secondary/40 outline-none font-body text-sm placeholder:text-muted/60"
+                      />
+                      <div className="flex gap-3">
+                        <button
+                          onClick={onShowMoveFormToggle}
+                          className="flex-1 py-2.5 rounded-lg bg-surface-container text-on-surface font-medium text-sm"
+                        >
+                          Voltar
+                        </button>
+                        <button
+                          onClick={onMoveDay}
+                          disabled={saving || !moveToDate || moveToDate === day.date}
+                          className="flex-1 py-2.5 rounded-lg bg-secondary text-on-secondary font-semibold text-sm disabled:opacity-50"
+                        >
+                          {saving ? '...' : 'Mover'}
                         </button>
                       </div>
                     </div>
