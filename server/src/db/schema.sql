@@ -82,6 +82,7 @@ CREATE TABLE IF NOT EXISTS work_sessions (
   start_time TEXT NOT NULL,
   end_time TEXT NOT NULL,
   duration_minutes INTEGER NOT NULL,
+  worker_count INTEGER NOT NULL DEFAULT 2,
   logged_by_user_id INTEGER REFERENCES users(id),
   notes TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),

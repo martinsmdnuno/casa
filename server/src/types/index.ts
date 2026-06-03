@@ -80,6 +80,7 @@ export interface WorkSession {
   start_time: string
   end_time: string
   duration_minutes: number
+  worker_count: number
   logged_by_user_id: number
   notes: string | null
   created_at: string
@@ -173,6 +174,7 @@ export interface CreateSessionRequest {
   date: string
   start_time: string
   end_time: string
+  worker_count?: number
   notes?: string
 }
 

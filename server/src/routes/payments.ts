@@ -133,7 +133,7 @@ router.get('/:year/:month/export-xlsx', async (req: Request, res: Response) => {
   const sheet = workbook.addWorksheet(`${monthName} ${year}`)
 
   // -- Header --
-  sheet.mergeCells('A1:E1')
+  sheet.mergeCells('A1:F1')
   const titleCell = sheet.getCell('A1')
   titleCell.value = `Resumo Mensal - ${monthName} ${year}`
   titleCell.font = { size: 16, bold: true, color: { argb: 'FF1C2B23' } }
@@ -141,7 +141,7 @@ router.get('/:year/:month/export-xlsx', async (req: Request, res: Response) => {
 
   // Worker info
   if (worker) {
-    sheet.mergeCells('A2:E2')
+    sheet.mergeCells('A2:F2')
     const workerCell = sheet.getCell('A2')
     workerCell.value = `Trabalhadora: ${worker.full_name}${worker.nif ? ` | NIF: ${worker.nif}` : ''}`
     workerCell.font = { size: 11, color: { argb: 'FF666666' } }
@@ -187,7 +187,7 @@ router.get('/:year/:month/export-xlsx', async (req: Request, res: Response) => {
   row++
 
   // Table headers
-  const headers = ['Data', 'Início', 'Fim', 'Duração (min)', 'Valor (€)']
+  const headers = ['Data', 'Início', 'Fim', 'Duração (min)', 'Trabalhadores', 'Valor (€)']
   const headerRow = sheet.getRow(row)
   headers.forEach((h, i) => {
     const cell = headerRow.getCell(i + 1)
@@ -211,7 +211,9 @@ router.get('/:year/:month/export-xlsx', async (req: Request, res: Response) => {
         break
       }
     }
-    const sessionValue = Math.round((session.duration_minutes / 60) * applicableRate * 100) / 100
+    const workers = session.worker_count || 1
+    const sessionValue =
+      Math.round((session.duration_minutes * workers / 60) * applicableRate * 100) / 100
 
     const dataRow = sheet.getRow(row)
     dataRow.getCell(1).value = session.date
@@ -219,11 +221,13 @@ router.get('/:year/:month/export-xlsx', async (req: Request, res: Response) => {
     dataRow.getCell(3).value = session.end_time
     dataRow.getCell(4).value = session.duration_minutes
     dataRow.getCell(4).alignment = { horizontal: 'center' }
-    dataRow.getCell(5).value = sessionValue
-    dataRow.getCell(5).numFmt = '#,##0.00 €'
+    dataRow.getCell(5).value = workers
+    dataRow.getCell(5).alignment = { horizontal: 'center' }
+    dataRow.getCell(6).value = sessionValue
+    dataRow.getCell(6).numFmt = '#,##0.00 €'
 
     if (row % 2 === 0) {
-      for (let i = 1; i <= 5; i++) {
+      for (let i = 1; i <= 6; i++) {
         dataRow.getCell(i).fill = {
           type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF5F5F5' },
         }
@@ -238,6 +242,7 @@ router.get('/:year/:month/export-xlsx', async (req: Request, res: Response) => {
   sheet.getColumn(3).width = 10
   sheet.getColumn(4).width = 16
   sheet.getColumn(5).width = 14
+  sheet.getColumn(6).width = 14
 
   // Send file
   const filename = `resumo_${year}_${String(month).padStart(2, '0')}.xlsx`

@@ -42,7 +42,7 @@ router.get('/', (req: Request, res: Response) => {
 
 // POST /api/sessions
 router.post('/', (req: Request, res: Response) => {
-  const { date, start_time, end_time, notes } = req.body as CreateSessionRequest
+  const { date, start_time, end_time, worker_count, notes } = req.body as CreateSessionRequest
   const householdId = req.session.householdId
 
   if (!date || !start_time || !end_time) {
@@ -56,6 +56,13 @@ router.post('/', (req: Request, res: Response) => {
     return res.status(400).json({ error: 'Hora de fim deve ser posterior a hora de inicio' })
   }
 
+  // Nº de trabalhadores na sessão (default 2). Inteiro entre 1 e 10.
+  const workerCount =
+    worker_count === undefined ? 2 : Math.trunc(Number(worker_count))
+  if (!Number.isInteger(workerCount) || workerCount < 1 || workerCount > 10) {
+    return res.status(400).json({ error: 'Numero de trabalhadores invalido (1 a 10)' })
+  }
+
   const db = getDb()
 
   // Verificar se ja existe sessao para esta data (aviso, mas permitir)
@@ -65,10 +72,10 @@ router.post('/', (req: Request, res: Response) => {
 
   const result = db
     .prepare(
-      `INSERT INTO work_sessions (household_id, date, start_time, end_time, duration_minutes, logged_by_user_id, notes)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO work_sessions (household_id, date, start_time, end_time, duration_minutes, worker_count, logged_by_user_id, notes)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
     )
-    .run(householdId, date, start_time, end_time, duration_minutes, req.session.userId, notes || null)
+    .run(householdId, date, start_time, end_time, duration_minutes, workerCount, req.session.userId, notes || null)
 
   const created = db
     .prepare('SELECT * FROM work_sessions WHERE id = ?')
@@ -82,7 +89,7 @@ router.post('/', (req: Request, res: Response) => {
 
   const summary = db
     .prepare(
-      'SELECT COUNT(*) as count, SUM(duration_minutes) as totalMinutes FROM work_sessions WHERE household_id = ? AND date >= ? AND date <= ?'
+      'SELECT COUNT(*) as count, SUM(duration_minutes * worker_count) as totalMinutes FROM work_sessions WHERE household_id = ? AND date >= ? AND date <= ?'
     )
     .get(householdId, startDate, endDate) as { count: number; totalMinutes: number }
 
@@ -101,7 +108,7 @@ router.post('/', (req: Request, res: Response) => {
 router.put('/:id', (req: Request, res: Response) => {
   const { id } = req.params
   const householdId = req.session.householdId
-  const { date, start_time, end_time, notes } = req.body
+  const { date, start_time, end_time, worker_count, notes } = req.body
 
   const db = getDb()
   const existing = db
@@ -120,15 +127,24 @@ router.put('/:id', (req: Request, res: Response) => {
     return res.status(400).json({ error: 'Hora de fim deve ser posterior a hora de inicio' })
   }
 
+  let workerCount = existing.worker_count
+  if (worker_count !== undefined) {
+    workerCount = Math.trunc(Number(worker_count))
+    if (!Number.isInteger(workerCount) || workerCount < 1 || workerCount > 10) {
+      return res.status(400).json({ error: 'Numero de trabalhadores invalido (1 a 10)' })
+    }
+  }
+
   db.prepare(
     `UPDATE work_sessions
-     SET date = ?, start_time = ?, end_time = ?, duration_minutes = ?, notes = ?, updated_at = datetime('now')
+     SET date = ?, start_time = ?, end_time = ?, duration_minutes = ?, worker_count = ?, notes = ?, updated_at = datetime('now')
      WHERE id = ? AND household_id = ?`
   ).run(
     date || existing.date,
     newStartTime,
     newEndTime,
     duration_minutes,
+    workerCount,
     notes !== undefined ? notes : existing.notes,
     id,
     householdId

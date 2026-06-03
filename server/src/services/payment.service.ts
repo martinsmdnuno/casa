@@ -3,6 +3,13 @@ import { getLastBusinessDay } from './businessDay.service'
 import { WorkSession, PaymentCalculation, MonthlyPayment } from '../types'
 
 /**
+ * Número de trabalhadores assumido por defeito numa sessão de limpeza.
+ * As horas e o custo são multiplicados pelo nº de pessoas presentes
+ * (horas-pessoa). Usado também para estimar horas previstas no calendário.
+ */
+export const DEFAULT_WORKER_COUNT = 2
+
+/**
  * Calcula o pagamento mensal baseado nas sessoes de trabalho e tarifas aplicaveis
  */
 export function calculateMonthlyPayment(
@@ -37,7 +44,10 @@ export function calculateMonthlyPayment(
   let totalAmount = 0
 
   for (const session of sessions) {
-    totalMinutes += session.duration_minutes
+    // Horas-pessoa: duração × nº de trabalhadores presentes na sessão
+    const workers = session.worker_count || 1
+    const billableMinutes = session.duration_minutes * workers
+    totalMinutes += billableMinutes
 
     // Encontrar tarifa aplicavel para esta data de sessao
     // A tarifa com effective_from <= session.date mais recente
@@ -50,7 +60,7 @@ export function calculateMonthlyPayment(
       }
     }
 
-    const hours = session.duration_minutes / 60
+    const hours = billableMinutes / 60
     totalAmount += hours * applicableRate
   }
 

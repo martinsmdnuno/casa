@@ -3,7 +3,7 @@ import { getDb } from '../db/connection'
 import { requireAuth } from '../middleware/auth'
 import { getPortugueseHolidays, getHolidayName } from '../services/holidays.service'
 import { getLastBusinessDay } from '../services/businessDay.service'
-import { calculateMonthlyPayment, getOrCreateMonthlyPayment } from '../services/payment.service'
+import { calculateMonthlyPayment, getOrCreateMonthlyPayment, DEFAULT_WORKER_COUNT } from '../services/payment.service'
 import {
   WorkSession,
   ScheduleDefault,
@@ -135,17 +135,18 @@ router.get('/:year/:month', (req: Request, res: Response) => {
   const calculation = calculateMonthlyPayment(year, month, householdId!)
   const payment = getOrCreateMonthlyPayment(year, month, householdId!)
 
-  // Horas esperadas: contar dias agendados * horas por defeito
+  // Horas esperadas (em horas-pessoa, para comparar com as horas registadas):
+  // dias agendados * horas por defeito * nº de trabalhadores previsto
   let expectedMinutes = 0
   for (const day of days) {
     if (day.isScheduled) {
       // Encontrar horas padrao para este dia da semana
       const defaults = scheduleDefaults.find((s) => s.weekday === day.dayOfWeek)
       if (defaults) {
-        expectedMinutes += defaults.default_hours * 60
+        expectedMinutes += defaults.default_hours * 60 * DEFAULT_WORKER_COUNT
       } else {
         // Para dias extra, usar 3h por defeito
-        expectedMinutes += 180
+        expectedMinutes += 180 * DEFAULT_WORKER_COUNT
       }
     }
   }

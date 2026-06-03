@@ -40,6 +40,7 @@ export default function RegisterHoursPage() {
   const [date, setDate] = useState(format(new Date(), 'yyyy-MM-dd'))
   const [startTime, setStartTime] = useState('09:00')
   const [endTime, setEndTime] = useState('12:00')
+  const [workerCount, setWorkerCount] = useState(2)
   const [notes, setNotes] = useState('')
   const [saving, setSaving] = useState(false)
   const [timeError, setTimeError] = useState('')
@@ -51,6 +52,11 @@ export default function RegisterHoursPage() {
   const durationDisplay = useMemo(() => {
     return formatDurationDisplay(durationMinutes)
   }, [durationMinutes])
+
+  // Horas-pessoa = duração × nº de trabalhadores (base do cálculo de custo)
+  const personMinutes = useMemo(() => {
+    return durationMinutes > 0 ? durationMinutes * workerCount : 0
+  }, [durationMinutes, workerCount])
 
   const displayDate = useMemo(() => {
     if (!date) return ''
@@ -79,6 +85,7 @@ export default function RegisterHoursPage() {
         date,
         start_time: startTime,
         end_time: endTime,
+        worker_count: workerCount,
         notes: notes.trim() || undefined,
       })
       addToast('Tudo pronto para gravar', 'success')
@@ -170,6 +177,39 @@ export default function RegisterHoursPage() {
         />
       </div>
 
+      {/* Worker count stepper */}
+      <div className="mb-5">
+        <label className="text-sm font-label font-medium text-on-surface-variant mb-2 block">
+          Nº de trabalhadores
+        </label>
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={() => setWorkerCount((n) => Math.max(1, n - 1))}
+            disabled={workerCount <= 1}
+            aria-label="Menos um trabalhador"
+            className="w-12 h-12 rounded-xl bg-surface-container-high text-on-surface-variant flex items-center justify-center hover:bg-surface-container-highest disabled:opacity-40 transition-colors"
+          >
+            <Icon name="remove" size={22} />
+          </button>
+          <span className="text-2xl font-serif font-bold text-on-surface w-10 text-center tabular-nums">
+            {workerCount}
+          </span>
+          <button
+            type="button"
+            onClick={() => setWorkerCount((n) => Math.min(10, n + 1))}
+            disabled={workerCount >= 10}
+            aria-label="Mais um trabalhador"
+            className="w-12 h-12 rounded-xl bg-surface-container-high text-on-surface-variant flex items-center justify-center hover:bg-surface-container-highest disabled:opacity-40 transition-colors"
+          >
+            <Icon name="add" size={22} />
+          </button>
+          <span className="text-sm text-on-surface-variant font-body ml-1">
+            {workerCount === 1 ? 'pessoa nesta sessão' : 'pessoas nesta sessão'}
+          </span>
+        </div>
+      </div>
+
       {/* Duration calculation display */}
       <div className="bg-surface-container-low rounded-2xl p-6 mb-6 flex items-center gap-4">
         <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
@@ -184,7 +224,9 @@ export default function RegisterHoursPage() {
             {durationMinutes > 0 ? durationDisplay : '--h --m'}
           </p>
           <p className="text-sm text-on-surface-variant font-body">
-            Tempo calculado
+            {workerCount > 1 && durationMinutes > 0
+              ? `Tempo por pessoa — ${formatDurationDisplay(personMinutes)} no total (${workerCount} pessoas)`
+              : 'Tempo calculado'}
           </p>
         </div>
       </div>
