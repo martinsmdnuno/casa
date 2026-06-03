@@ -41,6 +41,7 @@ export function initializeDb(): void {
     'ALTER TABLE schedule_defaults ADD COLUMN household_id INTEGER',
     'ALTER TABLE schedule_exceptions ADD COLUMN household_id INTEGER',
     'ALTER TABLE work_sessions ADD COLUMN household_id INTEGER',
+    'ALTER TABLE work_sessions ADD COLUMN worker_count INTEGER NOT NULL DEFAULT 2',
     'ALTER TABLE monthly_payments ADD COLUMN household_id INTEGER',
     'ALTER TABLE insurance_policies ADD COLUMN household_id INTEGER',
     'ALTER TABLE documents ADD COLUMN household_id INTEGER',
@@ -246,8 +247,10 @@ function reseedDemoSessions(database: Database.Database, hid: number): void {
     { date: '2026-03-20', start: '09:00', end: '13:00', mins: 240 },
   ]
 
+  // Demo retrata uma única trabalhadora (Ana Silva) → worker_count = 1,
+  // para os totais já fixados em monthly_payments abaixo continuarem coerentes.
   const insertSession = database.prepare(
-    'INSERT INTO work_sessions (household_id, date, start_time, end_time, duration_minutes, logged_by_user_id) VALUES (?, ?, ?, ?, ?, ?)'
+    'INSERT INTO work_sessions (household_id, date, start_time, end_time, duration_minutes, worker_count, logged_by_user_id) VALUES (?, ?, ?, ?, ?, 1, ?)'
   )
   for (const s of sessionDates) {
     insertSession.run(hid, s.date, s.start, s.end, s.mins, uid)

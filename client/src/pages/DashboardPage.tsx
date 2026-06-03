@@ -21,6 +21,7 @@ interface DashboardSession {
   start_time: string
   end_time: string
   duration_minutes: number
+  worker_count: number
   notes: string | null
 }
 
@@ -391,7 +392,8 @@ function RecentSessionRow({
     sessionDate.toLocaleDateString('pt-PT', { month: 'short' })
   )
 
-  const sessionValue = (session.duration_minutes / 60) * hourlyRate
+  const workers = session.worker_count || 1
+  const sessionValue = (session.duration_minutes * workers / 60) * hourlyRate
 
   return (
     <div className="flex items-center gap-4 py-3 border-b border-border-subtle last:border-b-0">
@@ -408,6 +410,7 @@ function RecentSessionRow({
         </p>
         <p className="text-on-surface-variant text-xs mt-0.5">
           {formatDuration(session.duration_minutes)}
+          {workers > 1 ? ` \u00b7 ${workers} pessoas` : ''}
           {session.notes ? ` \u2014 ${session.notes}` : ''}
         </p>
       </div>

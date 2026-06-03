@@ -106,7 +106,7 @@ router.get('/stats', (req: Request, res: Response) => {
   }
 
   const totalSessions = db.prepare('SELECT COUNT(*) as count FROM work_sessions WHERE household_id = ?').get(householdId) as { count: number }
-  const totalMinutes = db.prepare('SELECT COALESCE(SUM(duration_minutes), 0) as total FROM work_sessions WHERE household_id = ?').get(householdId) as { total: number }
+  const totalMinutes = db.prepare('SELECT COALESCE(SUM(duration_minutes * worker_count), 0) as total FROM work_sessions WHERE household_id = ?').get(householdId) as { total: number }
 
   const now = new Date()
   const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`

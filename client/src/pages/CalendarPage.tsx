@@ -20,6 +20,7 @@ interface WorkSession {
   start_time: string
   end_time: string
   duration_minutes: number
+  worker_count: number
   notes: string | null
 }
 
@@ -80,6 +81,7 @@ export default function CalendarPage() {
   const [selectedDay, setSelectedDay] = useState<CalendarDay | null>(null)
   const [formStart, setFormStart] = useState('09:00')
   const [formEnd, setFormEnd] = useState('12:00')
+  const [formWorkers, setFormWorkers] = useState(2)
   const [formNotes, setFormNotes] = useState('')
   const [cancelReason, setCancelReason] = useState('')
   const [saving, setSaving] = useState(false)
@@ -145,10 +147,12 @@ export default function CalendarPage() {
     if (day.session) {
       setFormStart(day.session.start_time)
       setFormEnd(day.session.end_time)
+      setFormWorkers(day.session.worker_count || 2)
       setFormNotes(day.session.notes || '')
     } else {
       setFormStart(day.scheduledStartTime || '09:00')
       setFormEnd(day.scheduledEndTime || '12:00')
+      setFormWorkers(2)
       setFormNotes('')
     }
   }
@@ -171,6 +175,7 @@ export default function CalendarPage() {
           date: selectedDay.date,
           start_time: formStart,
           end_time: formEnd,
+          worker_count: formWorkers,
           notes: formNotes || null,
         })
         addToast('Sessão atualizada', 'success')
@@ -179,6 +184,7 @@ export default function CalendarPage() {
           date: selectedDay.date,
           start_time: formStart,
           end_time: formEnd,
+          worker_count: formWorkers,
           notes: formNotes || null,
         })
         addToast('Sessão registada', 'success')
@@ -430,6 +436,7 @@ export default function CalendarPage() {
           isFuture={selectedDay.date > format(new Date(), 'yyyy-MM-dd')}
           formStart={formStart}
           formEnd={formEnd}
+          formWorkers={formWorkers}
           formNotes={formNotes}
           cancelReason={cancelReason}
           moveToDate={moveToDate}
@@ -439,6 +446,7 @@ export default function CalendarPage() {
           showMoveForm={showMoveForm}
           onFormStartChange={setFormStart}
           onFormEndChange={setFormEnd}
+          onFormWorkersChange={setFormWorkers}
           onFormNotesChange={setFormNotes}
           onCancelReasonChange={setCancelReason}
           onMoveToDateChange={setMoveToDate}
@@ -596,6 +604,7 @@ interface DayModalProps {
   isFuture: boolean
   formStart: string
   formEnd: string
+  formWorkers: number
   formNotes: string
   cancelReason: string
   moveToDate: string
@@ -605,6 +614,7 @@ interface DayModalProps {
   showMoveForm: boolean
   onFormStartChange: (v: string) => void
   onFormEndChange: (v: string) => void
+  onFormWorkersChange: (v: number) => void
   onFormNotesChange: (v: string) => void
   onCancelReasonChange: (v: string) => void
   onMoveToDateChange: (v: string) => void
@@ -624,6 +634,7 @@ function DayModal({
   isFuture,
   formStart,
   formEnd,
+  formWorkers,
   formNotes,
   cancelReason,
   moveToDate,
@@ -633,6 +644,7 @@ function DayModal({
   showMoveForm,
   onFormStartChange,
   onFormEndChange,
+  onFormWorkersChange,
   onFormNotesChange,
   onCancelReasonChange,
   onMoveToDateChange,
@@ -738,6 +750,38 @@ function DayModal({
                     onChange={(e) => onFormEndChange(e.target.value)}
                     className="w-full bg-surface-container rounded-lg px-4 py-3 text-on-surface border border-border-subtle focus:ring-2 focus:ring-primary/40 focus:border-transparent outline-none font-body text-base"
                   />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-label font-medium text-on-surface-variant uppercase tracking-wider mb-1.5 block">
+                  Nº de trabalhadores
+                </label>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onFormWorkersChange(Math.max(1, formWorkers - 1))}
+                    disabled={formWorkers <= 1}
+                    aria-label="Menos um trabalhador"
+                    className="w-11 h-11 rounded-lg bg-surface-container text-on-surface-variant flex items-center justify-center border border-border-subtle hover:bg-surface-container-high disabled:opacity-40 transition-colors"
+                  >
+                    <Icon name="remove" size={20} />
+                  </button>
+                  <span className="text-xl font-semibold text-on-surface w-8 text-center tabular-nums">
+                    {formWorkers}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onFormWorkersChange(Math.min(10, formWorkers + 1))}
+                    disabled={formWorkers >= 10}
+                    aria-label="Mais um trabalhador"
+                    className="w-11 h-11 rounded-lg bg-surface-container text-on-surface-variant flex items-center justify-center border border-border-subtle hover:bg-surface-container-high disabled:opacity-40 transition-colors"
+                  >
+                    <Icon name="add" size={20} />
+                  </button>
+                  <span className="text-sm text-on-surface-variant ml-1">
+                    {formWorkers === 1 ? 'pessoa' : 'pessoas'}
+                  </span>
                 </div>
               </div>
 

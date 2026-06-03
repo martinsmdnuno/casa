@@ -22,6 +22,7 @@ interface WorkSession {
   start_time: string
   end_time: string
   duration_minutes: number
+  worker_count: number
   notes: string | null
 }
 
@@ -381,7 +382,8 @@ export default function PaymentsPage() {
                                 detail.breakdown.rates.length > 0
                                   ? detail.breakdown.rates[detail.breakdown.rates.length - 1].rate
                                   : 0
-                              const sessionValue = (session.duration_minutes / 60) * rate
+                              const workers = session.worker_count || 1
+                              const sessionValue = (session.duration_minutes * workers / 60) * rate
 
                               return (
                                 <div
@@ -395,7 +397,10 @@ export default function PaymentsPage() {
                                       })
                                     )}
                                   </span>
-                                  <span>{formatDuration(session.duration_minutes)}</span>
+                                  <span>
+                                    {formatDuration(session.duration_minutes)}
+                                    {workers > 1 ? ` ×${workers}` : ''}
+                                  </span>
                                   <span className="text-on-surface-variant">
                                     {session.notes || 'Sessão'}
                                   </span>
