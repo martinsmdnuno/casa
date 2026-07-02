@@ -1,179 +1,203 @@
 import { Router, Request, Response } from 'express'
 import { getDb } from '../db/connection'
-import { requireAuth, demoReadOnly } from '../middleware/auth'
-import { WorkSession, CreateSessionRequest } from '../types'
+import { requireAuth } from '../middleware/auth'
+import { getSettings } from '../lib/settings'
+import { durationMinutes, roundMinutes, personHours, sessionAmount, lisbonYearMonth } from '../lib/calc'
+import { Session, SessionWithTotals } from '../types'
 
 const router = Router()
 router.use(requireAuth)
-router.use(demoReadOnly)
 
-/**
- * Calcula duracao em minutos entre duas horas HH:MM
- */
-function calcDurationMinutes(startTime: string, endTime: string): number {
-  const [sh, sm] = startTime.split(':').map(Number)
-  const [eh, em] = endTime.split(':').map(Number)
-  return (eh * 60 + em) - (sh * 60 + sm)
+// Valida uma string como instante ISO 8601.
+function isValidIso(value: unknown): value is string {
+  return typeof value === 'string' && !Number.isNaN(new Date(value).getTime())
 }
 
-// GET /api/sessions?month=YYYY-MM
+// Normaliza nº de pessoas para inteiro >= 1 (limite superior generoso).
+function normalizePeople(value: unknown, fallback = 1): number | null {
+  if (value === undefined || value === null) return fallback
+  const n = Math.trunc(Number(value))
+  if (!Number.isInteger(n) || n < 1 || n > 20) return null
+  return n
+}
+
+// Enriquece uma sessão com duração arredondada, horas-pessoa e valor.
+function withTotals(s: Session): SessionWithTotals {
+  const { round_minutes, hourly_rate } = getSettings()
+  if (!s.check_out) {
+    return { ...s, duration_minutes: 0, person_hours: 0, amount: 0 }
+  }
+  const raw = durationMinutes(s.check_in, s.check_out)
+  return {
+    ...s,
+    duration_minutes: roundMinutes(raw, round_minutes),
+    person_hours: personHours(raw, s.num_people, round_minutes),
+    amount: sessionAmount(raw, s.num_people, hourly_rate, round_minutes),
+  }
+}
+
+// GET /api/sessions/open - sessão atualmente aberta (ou null)
+router.get('/open', (_req: Request, res: Response) => {
+  const db = getDb()
+  const open = db
+    .prepare('SELECT * FROM sessions WHERE check_out IS NULL ORDER BY check_in DESC LIMIT 1')
+    .get() as Session | undefined
+  return res.json(open ? withTotals(open) : null)
+})
+
+// GET /api/sessions?month=YYYY-MM - visitas cujo check-in (hora de Lisboa) é nesse mês
 router.get('/', (req: Request, res: Response) => {
   const { month } = req.query
-  const householdId = req.session.householdId
-
   if (!month || typeof month !== 'string' || !/^\d{4}-\d{2}$/.test(month)) {
     return res.status(400).json({ error: 'Parametro month obrigatorio no formato YYYY-MM' })
   }
 
   const db = getDb()
-  const [year, m] = month.split('-')
-  const startDate = `${year}-${m}-01`
-  const lastDay = new Date(parseInt(year), parseInt(m), 0).getDate()
-  const endDate = `${year}-${m}-${String(lastDay).padStart(2, '0')}`
+  // Janela UTC generosa (± 1 dia cobre qualquer offset de Lisboa) e filtro exato em JS.
+  const [y, m] = month.split('-').map(Number)
+  const from = new Date(Date.UTC(y, m - 1, 1)).toISOString().slice(0, 10)
+  const toDate = new Date(Date.UTC(y, m, 2)).toISOString().slice(0, 10)
 
-  const sessions = db
-    .prepare(
-      'SELECT * FROM work_sessions WHERE household_id = ? AND date >= ? AND date <= ? ORDER BY date ASC, start_time ASC'
-    )
-    .all(householdId, startDate, endDate) as WorkSession[]
+  const rows = db
+    .prepare('SELECT * FROM sessions WHERE check_in >= ? AND check_in < ? ORDER BY check_in DESC')
+    .all(`${from}T00:00:00.000Z`, `${toDate}T00:00:00.000Z`) as Session[]
 
-  return res.json(sessions)
+  const inMonth = rows
+    .filter((s) => lisbonYearMonth(s.check_in) === month)
+    .map(withTotals)
+
+  return res.json(inMonth)
 })
 
-// POST /api/sessions
+// POST /api/sessions - criar visita
+// { check_in?, check_out?, num_people?, note? }. Sem check_out => sessão aberta ("Chegaram").
 router.post('/', (req: Request, res: Response) => {
-  const { date, start_time, end_time, worker_count, notes } = req.body as CreateSessionRequest
-  const householdId = req.session.householdId
-
-  if (!date || !start_time || !end_time) {
-    return res
-      .status(400)
-      .json({ error: 'Data, hora de inicio e hora de fim sao obrigatorios' })
+  const { check_in, check_out, num_people, note } = req.body as {
+    check_in?: string
+    check_out?: string | null
+    num_people?: number
+    note?: string
   }
 
-  const duration_minutes = calcDurationMinutes(start_time, end_time)
-  if (duration_minutes <= 0) {
-    return res.status(400).json({ error: 'Hora de fim deve ser posterior a hora de inicio' })
+  const checkIn = check_in ?? new Date().toISOString()
+  if (!isValidIso(checkIn)) {
+    return res.status(400).json({ error: 'check_in inválido' })
+  }
+  if (check_out != null && !isValidIso(check_out)) {
+    return res.status(400).json({ error: 'check_out inválido' })
+  }
+  if (check_out != null && new Date(check_out).getTime() <= new Date(checkIn).getTime()) {
+    return res.status(400).json({ error: 'A hora de saída deve ser posterior à de entrada' })
   }
 
-  // Nº de trabalhadores na sessão (default 2). Inteiro entre 1 e 10.
-  const workerCount =
-    worker_count === undefined ? 2 : Math.trunc(Number(worker_count))
-  if (!Number.isInteger(workerCount) || workerCount < 1 || workerCount > 10) {
-    return res.status(400).json({ error: 'Numero de trabalhadores invalido (1 a 10)' })
+  const people = normalizePeople(num_people)
+  if (people === null) {
+    return res.status(400).json({ error: 'Numero de pessoas invalido' })
   }
 
   const db = getDb()
 
-  // Verificar se ja existe sessao para esta data (aviso, mas permitir)
-  const existing = db
-    .prepare('SELECT id FROM work_sessions WHERE household_id = ? AND date = ?')
-    .get(householdId, date) as { id: number } | undefined
-
-  const result = db
-    .prepare(
-      `INSERT INTO work_sessions (household_id, date, start_time, end_time, duration_minutes, worker_count, logged_by_user_id, notes)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-    )
-    .run(householdId, date, start_time, end_time, duration_minutes, workerCount, req.session.userId, notes || null)
-
-  const created = db
-    .prepare('SELECT * FROM work_sessions WHERE id = ?')
-    .get(result.lastInsertRowid) as WorkSession
-
-  // Calcular resumo do mes ate a data
-  const [year, month] = date.split('-')
-  const startDate = `${year}-${month}-01`
-  const lastDay = new Date(parseInt(year), parseInt(month), 0).getDate()
-  const endDate = `${year}-${month}-${String(lastDay).padStart(2, '0')}`
-
-  const summary = db
-    .prepare(
-      'SELECT COUNT(*) as count, SUM(duration_minutes * worker_count) as totalMinutes FROM work_sessions WHERE household_id = ? AND date >= ? AND date <= ?'
-    )
-    .get(householdId, startDate, endDate) as { count: number; totalMinutes: number }
-
-  return res.status(201).json({
-    session: created,
-    warning: existing ? 'Ja existe uma sessao registada para esta data' : undefined,
-    monthSummary: {
-      sessionsCount: summary.count,
-      totalMinutes: summary.totalMinutes || 0,
-      totalHours: Math.round(((summary.totalMinutes || 0) / 60) * 100) / 100,
-    },
-  })
-})
-
-// PUT /api/sessions/:id
-router.put('/:id', (req: Request, res: Response) => {
-  const { id } = req.params
-  const householdId = req.session.householdId
-  const { date, start_time, end_time, worker_count, notes } = req.body
-
-  const db = getDb()
-  const existing = db
-    .prepare('SELECT * FROM work_sessions WHERE id = ? AND household_id = ?')
-    .get(id, householdId) as WorkSession | undefined
-
-  if (!existing) {
-    return res.status(404).json({ error: 'Sessao nao encontrada' })
-  }
-
-  const newStartTime = start_time || existing.start_time
-  const newEndTime = end_time || existing.end_time
-  const duration_minutes = calcDurationMinutes(newStartTime, newEndTime)
-
-  if (duration_minutes <= 0) {
-    return res.status(400).json({ error: 'Hora de fim deve ser posterior a hora de inicio' })
-  }
-
-  let workerCount = existing.worker_count
-  if (worker_count !== undefined) {
-    workerCount = Math.trunc(Number(worker_count))
-    if (!Number.isInteger(workerCount) || workerCount < 1 || workerCount > 10) {
-      return res.status(400).json({ error: 'Numero de trabalhadores invalido (1 a 10)' })
+  // Impedir duas sessões abertas em simultâneo.
+  if (check_out == null) {
+    const open = db.prepare('SELECT id FROM sessions WHERE check_out IS NULL LIMIT 1').get()
+    if (open) {
+      return res.status(409).json({ error: 'Já existe uma visita em curso' })
     }
   }
 
+  const result = db
+    .prepare(
+      'INSERT INTO sessions (check_in, check_out, num_people, note) VALUES (?, ?, ?, ?)'
+    )
+    .run(checkIn, check_out ?? null, people, note?.trim() || null)
+
+  const created = db
+    .prepare('SELECT * FROM sessions WHERE id = ?')
+    .get(result.lastInsertRowid) as Session
+  return res.status(201).json(withTotals(created))
+})
+
+// PUT /api/sessions/:id - editar qualquer campo (corrigir esquecimentos, fechar sessão)
+router.put('/:id', (req: Request, res: Response) => {
+  const id = Number(req.params.id)
+  const db = getDb()
+  const existing = db.prepare('SELECT * FROM sessions WHERE id = ?').get(id) as Session | undefined
+  if (!existing) {
+    return res.status(404).json({ error: 'Visita nao encontrada' })
+  }
+
+  const { check_in, check_out, num_people, note } = req.body as {
+    check_in?: string
+    check_out?: string | null
+    num_people?: number
+    note?: string | null
+  }
+
+  const newCheckIn = check_in ?? existing.check_in
+  const newCheckOut = check_out === undefined ? existing.check_out : check_out
+
+  if (!isValidIso(newCheckIn)) {
+    return res.status(400).json({ error: 'check_in inválido' })
+  }
+  if (newCheckOut != null && !isValidIso(newCheckOut)) {
+    return res.status(400).json({ error: 'check_out inválido' })
+  }
+  if (newCheckOut != null && new Date(newCheckOut).getTime() <= new Date(newCheckIn).getTime()) {
+    return res.status(400).json({ error: 'A hora de saída deve ser posterior à de entrada' })
+  }
+
+  let people = existing.num_people
+  if (num_people !== undefined) {
+    const p = normalizePeople(num_people)
+    if (p === null) return res.status(400).json({ error: 'Numero de pessoas invalido' })
+    people = p
+  }
+
+  const newNote = note === undefined ? existing.note : note?.trim() || null
+
   db.prepare(
-    `UPDATE work_sessions
-     SET date = ?, start_time = ?, end_time = ?, duration_minutes = ?, worker_count = ?, notes = ?, updated_at = datetime('now')
-     WHERE id = ? AND household_id = ?`
-  ).run(
-    date || existing.date,
-    newStartTime,
-    newEndTime,
-    duration_minutes,
-    workerCount,
-    notes !== undefined ? notes : existing.notes,
-    id,
-    householdId
-  )
+    `UPDATE sessions SET check_in = ?, check_out = ?, num_people = ?, note = ?,
+       updated_at = datetime('now') WHERE id = ?`
+  ).run(newCheckIn, newCheckOut, people, newNote, id)
 
-  const updated = db
-    .prepare('SELECT * FROM work_sessions WHERE id = ?')
-    .get(id) as WorkSession
+  const updated = db.prepare('SELECT * FROM sessions WHERE id = ?').get(id) as Session
+  return res.json(withTotals(updated))
+})
 
-  return res.json(updated)
+// POST /api/sessions/:id/checkout - fechar a visita ("Saíram")
+router.post('/:id/checkout', (req: Request, res: Response) => {
+  const id = Number(req.params.id)
+  const db = getDb()
+  const existing = db.prepare('SELECT * FROM sessions WHERE id = ?').get(id) as Session | undefined
+  if (!existing) {
+    return res.status(404).json({ error: 'Visita nao encontrada' })
+  }
+
+  const checkOut = (req.body?.check_out as string) ?? new Date().toISOString()
+  if (!isValidIso(checkOut)) {
+    return res.status(400).json({ error: 'check_out inválido' })
+  }
+  if (new Date(checkOut).getTime() <= new Date(existing.check_in).getTime()) {
+    return res.status(400).json({ error: 'A hora de saída deve ser posterior à de entrada' })
+  }
+
+  db.prepare(
+    "UPDATE sessions SET check_out = ?, updated_at = datetime('now') WHERE id = ?"
+  ).run(checkOut, id)
+
+  const updated = db.prepare('SELECT * FROM sessions WHERE id = ?').get(id) as Session
+  return res.json(withTotals(updated))
 })
 
 // DELETE /api/sessions/:id
 router.delete('/:id', (req: Request, res: Response) => {
-  const { id } = req.params
-  const householdId = req.session.householdId
+  const id = Number(req.params.id)
   const db = getDb()
-
-  const existing = db
-    .prepare('SELECT * FROM work_sessions WHERE id = ? AND household_id = ?')
-    .get(id, householdId) as WorkSession | undefined
-
-  if (!existing) {
-    return res.status(404).json({ error: 'Sessao nao encontrada' })
+  const result = db.prepare('DELETE FROM sessions WHERE id = ?').run(id)
+  if (result.changes === 0) {
+    return res.status(404).json({ error: 'Visita nao encontrada' })
   }
-
-  db.prepare('DELETE FROM work_sessions WHERE id = ? AND household_id = ?').run(id, householdId)
-
-  return res.json({ message: 'Sessao eliminada', id: Number(id) })
+  return res.status(204).end()
 })
 
 export default router
