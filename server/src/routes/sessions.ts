@@ -55,7 +55,7 @@ router.get('/', (req: Request, res: Response) => {
   const db = getDb()
   // Janela UTC generosa (± 1 dia cobre qualquer offset de Lisboa) e filtro exato em JS.
   const [y, m] = month.split('-').map(Number)
-  const from = new Date(Date.UTC(y, m - 1, 1)).toISOString().slice(0, 10)
+  const from = new Date(Date.UTC(y, m - 1, 0)).toISOString().slice(0, 10)
   const toDate = new Date(Date.UTC(y, m, 2)).toISOString().slice(0, 10)
 
   const rows = db

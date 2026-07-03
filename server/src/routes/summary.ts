@@ -17,7 +17,7 @@ function summarizeMonth(month: string): MonthSummary {
   const { round_minutes, hourly_rate } = getSettings()
 
   const [y, m] = month.split('-').map(Number)
-  const from = new Date(Date.UTC(y, m - 1, 1)).toISOString().slice(0, 10)
+  const from = new Date(Date.UTC(y, m - 1, 0)).toISOString().slice(0, 10)
   const toDate = new Date(Date.UTC(y, m, 2)).toISOString().slice(0, 10)
 
   const rows = (

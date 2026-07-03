@@ -3,10 +3,7 @@ import { create } from 'zustand'
 export interface User {
   id: number
   name: string
-  role: string
   needs_pin_change?: boolean
-  isDemo?: boolean
-  isSuperAdmin?: boolean
 }
 
 interface AuthState {
