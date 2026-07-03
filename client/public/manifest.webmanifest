@@ -1,0 +1,17 @@
+{
+  "name": "Casa — Registo de visitas",
+  "short_name": "Casa",
+  "description": "Registo das visitas das empregadas e cálculo de horas e valor a pagar.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ecfef1",
+  "theme_color": "#37654a",
+  "lang": "pt-PT",
+  "icons": [
+    { "src": "/logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
