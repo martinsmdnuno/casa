@@ -37,13 +37,14 @@ COPY --from=builder /app/server/dist server/dist
 COPY --from=builder /app/client/dist client/dist
 COPY --from=builder /app/server/src/db/schema.sql server/dist/db/schema.sql
 
-# Create data directories
-RUN mkdir -p /data /data/documents /data/photos
+# Create data directory (BD SQLite + sessões)
+RUN mkdir -p /data
 
 # Environment
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV DB_PATH=/data/casa.db
+ENV TZ=Europe/Lisbon
 
 EXPOSE 3000
 

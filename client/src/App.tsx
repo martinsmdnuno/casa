@@ -8,7 +8,6 @@ import PrincipalPage from './pages/PrincipalPage'
 import HistoricoPage from './pages/HistoricoPage'
 import ResumoPage from './pages/ResumoPage'
 import DefinicoesPage from './pages/DefinicoesPage'
-import ToastContainer from './components/ui/ToastContainer'
 
 function PrivateRoute({ children }: { children: ReactNode }) {
   const { user, loading } = useAuthStore()
@@ -67,7 +66,6 @@ export default function App() {
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      <ToastContainer />
     </>
   )
 }

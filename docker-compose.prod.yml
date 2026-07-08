@@ -11,6 +11,9 @@ services:
       - SESSION_SECRET=${SESSION_SECRET:?SESSION_SECRET is required}
       - DB_PATH=/data/casa.db
       - TRUST_PROXY=true
+      - TZ=Europe/Lisbon
+      # Nomes dos dois utilizadores (só na 1ª inicialização da BD)
+      - CASA_USERS=${CASA_USERS:-Nuno,Mulher}
     restart: unless-stopped
 
 volumes:
