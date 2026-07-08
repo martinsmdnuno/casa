@@ -1,112 +1,109 @@
-# Casa
+# Casa — Registo de visitas
 
-A mobile-first web app for households who employ a domestic worker — track visits, calculate the monthly bill, and keep insurance and contract documents in one place.
+App doméstica (só eu e a minha mulher, a partir do iPhone) para registar as
+**visitas das empregadas de limpeza** — check-in / check-out — e calcular as
+horas e o valor a pagar ao fim do mês. As empregadas não usam a app; o registo
+é feito manualmente por nós.
 
-> **Try it live → [casa.martinsnuno.com](https://casa.martinsnuno.com/login)**
-> No signup needed — click **"Ver demonstração"** on the login screen to explore with sample data.
+Interface em português europeu, fuso `Europe/Lisbon`, instalável como PWA no
+iPhone. Corre em Docker (Mac mini, atrás de Tailscale).
 
-Landing page: [martinsmdnuno.github.io/casa](https://martinsmdnuno.github.io/casa/)
+## Como funciona
 
-<p align="center">
-  <img src="docs/screenshots/dashboard.png" alt="Dashboard" width="22%" />
-  <img src="docs/screenshots/register-hours.png" alt="Register hours" width="22%" />
-  <img src="docs/screenshots/calendar.png" alt="Calendar" width="22%" />
-  <img src="docs/screenshots/payments.png" alt="Payments" width="22%" />
-</p>
+- **Início** — se não há visita em curso, botão grande **"Chegaram"** com
+  seletor do nº de pessoas (1 / 2 / 3 / +). Se há visita aberta, mostra a
+  entrada, o nº de pessoas, a duração a correr e o botão **"Saíram"**. As horas
+  de entrada/saída vêm pré-preenchidas com a hora atual mas são editáveis.
+- **Histórico** — visitas do mês; editar, apagar ou criar um registo retroativo
+  (quando nos esquecemos de marcar).
+- **Resumo** — total de horas-pessoa e valor a pagar por mês, com navegação
+  entre meses.
+- **Definições** — valor por hora-pessoa.
 
-## What it does
+### Cálculo
 
-- **Hours log** — record each visit (start time, end time, duration auto-calculated) right after it happens.
-- **Monthly dashboard** — running total of accumulated cost and hours for the current month, with payday flagged on the last working day.
-- **Calendar** — visit-day dots, planned-day outlines, national holidays, and one-tap "mark absence" or "add extra" for future days.
-- **Payments** — close the month, validate the total, mark as paid, and keep an audit trail of past months.
-- **Worker profile** — hourly rate, schedule, contact info, quick call/WhatsApp shortcuts.
-- **Documents** — upload and store insurance policies and contracts.
-- **Multi-user** — invite a partner or family member to the same household.
-- **Locale-aware** — EUR formatting, 24h time, dd/mm/yyyy dates, Iberian holidays.
+```
+duração          = arredondar(check_out − check_in, 5 min)
+horas-pessoa     = (duração em horas) × nº de pessoas
+valor da visita  = horas-pessoa × valor/hora-pessoa
+total do mês     = soma das visitas do mês (por hora de Lisboa)
+```
 
-## Tech stack
+O modo de cálculo está preparado para admitir no futuro outros modos (ex.:
+valor fixo por visita); por agora existe apenas o modo hora-pessoa.
 
-- **Client:** React 19, TypeScript, Vite, Zustand, React Router
-- **Server:** Node.js, Express, SQLite (better-sqlite3), session auth
-- **Infra:** Docker / docker-compose, npm workspaces
+## Stack
 
-## Try it without cloning
+- **Cliente:** React 19, TypeScript, Vite, Zustand, React Router, Tailwind v4
+- **Servidor:** Node, Express, SQLite (better-sqlite3), sessão por cookie
+- **Infra:** Docker / docker-compose, workspaces npm
 
-The app is hosted at **[casa.martinsnuno.com](https://casa.martinsnuno.com/login)**.
+## Arranque
 
-- **Demo mode** — click *Ver demonstração* on the login page to enter a sample household with seeded data. Resets periodically.
-- **Real account** — register with email + password (8+ chars). Each account gets its own household; you can invite a partner from *More → Sessions*.
-
-## Quick start
-
-### Local development
+### Desenvolvimento
 
 ```bash
 npm install
+cp .env.example .env      # ajustar se necessário
 npm run dev
 ```
 
-Client runs on `http://localhost:5173`, server on `http://localhost:3001`.
+Cliente em `http://localhost:5173`, servidor em `http://localhost:3001`.
 
-Copy `.env.example` to `.env` and adjust values as needed.
+Na primeira execução são criados **dois utilizadores** (por omissão `Nuno` e
+`Mulher`, configurável com `CASA_USERS`) com **PIN inicial `0000`**. No primeiro
+acesso a app obriga a definir um PIN novo (4 dígitos, não repetido nem
+sequencial).
 
-### Production (Docker)
+### Produção (Docker)
 
 ```bash
 export SESSION_SECRET=$(openssl rand -hex 32)
+export CASA_USERS="Nuno,Ana"          # opcional
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
-Data is persisted in the `casa-data` named volume.
+A app fica em `http://<host>:3001`. Os dados persistem no volume `casa-data`
+(`/data/casa.db` + sessões). Integrável no docker-compose existente do Mac mini,
+atrás de Caddy/Tailscale.
 
-## Project structure
+## Migração / limpeza dos dados antigos
+
+Esta versão substitui por completo a app anterior (calendário/pagamentos): o
+esquema da base de dados é novo e **não há migração dos dados antigos**. Para
+arrancar de raiz basta apagar a BD:
+
+```bash
+# Local
+rm -f data/casa.db data/casa.db-wal data/casa.db-shm data/sessions.db
+
+# Docker (apaga o volume — remove TODOS os dados)
+docker compose -f docker-compose.prod.yml down
+docker volume rm casa_casa-data
+```
+
+Ao arrancar sem BD, o esquema e os dois utilizadores são recriados
+automaticamente.
+
+## Estrutura
 
 ```
 casa/
-├── client/                 # React + Vite frontend
+├── client/                # React + Vite (PWA)
 │   └── src/
-│       ├── pages/          # Dashboard, Calendar, Payments, …
-│       ├── components/
-│       ├── stores/         # Zustand stores
-│       └── api/            # Server client
-├── server/                 # Express + SQLite backend
-│   └── src/
-│       ├── routes/         # auth, dashboard, calendar, payments, …
-│       ├── db/             # schema + migrations
-│       ├── services/
-│       └── middleware/
-├── docs/                   # GitHub Pages landing site
-└── stitch_clareza_funcional_casa_app_prd/   # Original PRD + design mockups
+│       ├── pages/         # Principal, Histórico, Resumo, Definições
+│       ├── components/    # UI + SessionFormModal, PeopleSelector, MonthNav
+│       ├── lib/           # calc, time, formatters
+│       ├── api/           # cliente HTTP
+│       └── stores/        # Zustand (auth, ui)
+└── server/                # Express + SQLite
+    └── src/
+        ├── routes/        # auth, sessions, settings, summary
+        ├── lib/           # calc, settings
+        ├── db/            # schema.sql + connection
+        └── middleware/    # requireAuth
 ```
 
-## Screens
+## Licença
 
-| Dashboard | Register hours | Calendar |
-| :---: | :---: | :---: |
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Register hours](docs/screenshots/register-hours.png) | ![Calendar](docs/screenshots/calendar.png) |
-
-| Payments | Insurance & docs | Worker profile |
-| :---: | :---: | :---: |
-| ![Payments](docs/screenshots/payments.png) | ![Insurance](docs/screenshots/insurance.png) | ![Worker profile](docs/screenshots/worker-profile.png) |
-
-## Design system
-
-Built on a system called **Clareza Funcional** ("Functional Clarity"):
-
-| Token | Value |
-| --- | --- |
-| Primary (Sage Green) | `#69997A` |
-| Secondary (Terracotta) | `#C28B70` |
-| Surface | `#F9FAF9` |
-| Text | `#1C2B23` |
-| Headings | Fraunces (serif) |
-| Body / UI | Satoshi (sans-serif) |
-| Border radius | 8px |
-| Touch target min | 48px |
-
-Full guidelines in [`stitch_clareza_funcional_casa_app_prd/styleguide_design.md`](stitch_clareza_funcional_casa_app_prd/styleguide_design.md).
-
-## License
-
-Personal project — all rights reserved. Open to questions and feedback via Issues.
+Projeto pessoal — todos os direitos reservados.
